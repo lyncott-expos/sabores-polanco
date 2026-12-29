@@ -21,6 +21,15 @@ header{position:relative;color:#fff;max-width:760px;margin:auto;padding:26px 20p
 header .logo{width:clamp(150px,42vw,210px);margin:0 0 18px -4px}
 h1{font-size:clamp(32px,8vw,50px);line-height:1.05;margin:0 0 12px;font-weight:700;text-wrap:balance}
 header p{margin:0;font-size:17px}
+#queso{overflow:visible;touch-action:manipulation}
+#cuerpo,#sombra,#migas circle{transform-box:fill-box;transform-origin:50% 100%}
+#sombra{transition:transform .3s;transform-origin:92% 50%}
+#cuerpo.muerde{animation:muerde .32s ease-out}
+#cuerpo.nace{animation:nace .5s cubic-bezier(.3,1.5,.5,1)}
+#migas circle{animation:cae .6s ease-in forwards}
+@keyframes muerde{30%{transform:scale(1.05,.92) rotate(-3deg)}65%{transform:scale(.98,1.04) rotate(2deg)}}
+@keyframes nace{from{transform:scale(0)}}
+@keyframes cae{to{transform:translate(var(--x),var(--y));opacity:0}}
 header svg{width:100%;height:auto;display:block}
 </style>
 <header>
@@ -29,8 +38,10 @@ header svg{width:100%;height:auto;display:block}
     <h1>Sabores Polanco</h1>
     <p>Déjanos tus datos y te atendemos por WhatsApp.</p>
   </div>
-  <svg viewBox="0 0 240 200" aria-hidden="true">
-    <ellipse cx="122" cy="182" rx="112" ry="12" fill="#b80f17"/>
+  <svg id="queso" viewBox="0 0 240 200" aria-hidden="true">
+    <mask id="mq" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="200"><rect width="240" height="200" fill="#fff"/><g id="mordidas" fill="#000"></g></mask>
+    <ellipse id="sombra" cx="122" cy="182" rx="112" ry="12" fill="#b80f17"/>
+    <g id="cuerpo"><g mask="url(#mq)">
     <path d="M20 112 150 48q46 8 62 64z" fill="#fff3c9"/>
     <path d="M20 112h192v62q0 6-6 6H26q-6 0-6-6z" fill="#ffd45e"/>
     <path d="M150 48q46 8 62 64v62q0 6-6 6h-16v-68q-8-42-40-64z" fill="#f2b632"/>
@@ -39,6 +50,8 @@ header svg{width:100%;height:auto;display:block}
     <circle cx="116" cy="158" r="10" fill="#e9a928"/><path d="M107 155a10 10 0 0 1 18 0 12 12 0 0 0-18 0z" fill="#c98812"/>
     <circle cx="152" cy="136" r="12" fill="#e9a928"/><path d="M141 133a12 12 0 0 1 22 0 14 14 0 0 0-22 0z" fill="#c98812"/>
     <ellipse cx="126" cy="84" rx="13" ry="6" fill="#f0d88a"/>
+    </g></g>
+    <g id="migas" fill="#ffd45e"></g>
   </svg>
 </header>
 
@@ -48,21 +61,14 @@ form,#done{max-width:720px;margin:auto}
 form{display:grid;gap:22px}
 .two{display:grid;gap:22px}
 @media(min-width:620px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px 18px}main{padding-top:38px}}
-label.f,legend{font-weight:600;display:block;margin-bottom:7px;padding:0}
+label.f{font-weight:600;display:block;margin-bottom:7px;padding:0}
 small{font-weight:400;color:var(--mut);font-size:14px}
 input[type=text],textarea{width:100%;height:52px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;color:var(--ink);background:#fff}
 input[type=text]:focus,textarea:focus{border-color:var(--red);outline:3px solid #ffd3d6;outline-offset:0}
 textarea{height:auto;padding:12px 14px;resize:vertical;display:block}
-fieldset{border:0;margin:0;padding:0}
-.chips{display:flex;flex-wrap:wrap;gap:10px}
-.chips label{position:relative;cursor:pointer}
-.chips input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.chips span{display:flex;align-items:center;min-height:46px;padding:8px 17px;border:1.5px solid var(--line);border-radius:23px;font-weight:500}
-@media(max-width:619px){.chips{gap:8px 7px}.chips span{min-height:44px;padding:6px 12px;font-size:15px}}
-.chips input:checked+span{background:var(--red);border-color:var(--red);color:#fff}
-.chips input:focus-visible+span{outline:3px solid #ffc93c;outline-offset:2px}
 .ok{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;align-items:start;background:var(--soft);padding:16px;border-radius:14px;cursor:pointer}
 .ok input{width:24px;height:24px;margin:0;accent-color:var(--red)}
+.ok a{color:var(--deep);font-weight:600}
 .err{color:#b00012;font-size:14px;font-weight:500;margin:6px 0 0}
 .go,.sec{display:flex;align-items:center;justify-content:center;min-height:58px;padding:10px 18px;border-radius:16px;font:600 18px/1.2 Poppins,Arial,sans-serif;text-align:center;text-decoration:none;cursor:pointer;width:100%}
 .go{background:var(--red);color:#fff;border:0}.go:hover{background:var(--deep)}
@@ -72,12 +78,12 @@ fieldset{border:0;margin:0;padding:0}
 <main>
 <form id="reg" novalidate autocomplete="on">
   <div class="two">
-    <div><label class="f" for="fnombre">Nombre</label><input type="text" id="fnombre" autocomplete="name" maxlength="80"><p class="err" id="e-nombre" hidden>Escribe tu nombre.</p></div>
+    <div><label class="f" for="fnombre">Nombre completo</label><input type="text" id="fnombre" autocomplete="name" maxlength="80"><p class="err" id="e-nombre" hidden>Escribe tu nombre completo.</p></div>
     <div><label class="f" for="fnegocio">Nombre del negocio <small>(opcional)</small></label><input type="text" id="fnegocio" autocomplete="organization" maxlength="80"></div>
   </div>
-  <fieldset id="estado"><legend>Estado</legend><div class="chips"></div><p class="err" id="e-estado" hidden>Elige tu estado.</p></fieldset>
   <div><label class="f" for="fdir">Dirección completa</label><textarea id="fdir" rows="3" autocomplete="street-address" maxlength="250" placeholder="Calle, número, colonia, ciudad y código postal"></textarea><p class="err" id="e-dir" hidden>Escribe tu dirección completa.</p></div>
-  <div><label class="ok" for="facepto"><input type="checkbox" id="facepto"><span>Acepto que Lyncott use estos datos para contactarme.</span></label><p class="err" id="e-acepto" hidden>Necesitamos tu aceptación para contactarte.</p></div>
+  <div><label class="ok" for="facepto"><input type="checkbox" id="facepto"><span>Estoy de acuerdo en que Lyncott me contacte.</span></label><p class="err" id="e-acepto" hidden>Necesitamos tu aceptación para contactarte.</p></div>
+  <div><label class="ok" for="faviso"><input type="checkbox" id="faviso"><span>Acepto el <span id="aviso">aviso de privacidad 2027</span>.</span></label><p class="err" id="e-aviso" hidden>Acepta el aviso de privacidad para continuar.</p></div>
   <a class="go" id="send" href="https://wa.me/524421819375" target="_blank" rel="noopener">Continuar en WhatsApp</a>
   <p class="hint">Se abrirá el chat con tu mensaje escrito. Solo toca enviar.</p>
 </form>
@@ -103,23 +109,21 @@ fieldset{border:0;margin:0;padding:0}
 {
 // Para otra expo o número, cambia estas líneas (y el título de la página).
 const EXPO='Sabores Polanco', TEL='524421819375';
-const LISTAS={estado:['radio',['Aguascalientes','Baja California','Baja California Sur','Campeche','Chiapas','Chihuahua','Ciudad de México','Coahuila','Colima','Durango','Estado de México','Guanajuato','Guerrero','Hidalgo','Jalisco','Michoacán','Morelos','Nayarit','Nuevo León','Oaxaca','Puebla','Querétaro','Quintana Roo','San Luis Potosí','Sinaloa','Sonora','Tabasco','Tamaulipas','Tlaxcala','Veracruz','Yucatán','Zacatecas']]};
+// Pega aquí el enlace al aviso de privacidad 2027 y el texto se vuelve enlace.
+const AVISO='';
 const $=i=>document.getElementById(i);
-for(const [k,[t,ops]] of Object.entries(LISTAS))
-  $(k).querySelector('.chips').innerHTML=ops.map((o,i)=>`<label><input type="${t}" name="${k}" id="f${k}${i}" value="${o}"><span>${o}</span></label>`).join('');
-const sel=k=>[...document.querySelectorAll(`#${k} input:checked`)].map(e=>e.value);
 const txt=i=>$(i).value.trim().replace(/\s+/g,' ');
 const mensaje=()=>[
   `Hola, los conocí en ${EXPO} y quiero que me contacten.`,'',
   `Nombre: ${txt('fnombre')}`,
   txt('fnegocio')&&`Negocio: ${txt('fnegocio')}`,
-  `Estado: ${sel('estado')[0]||''}`,
   `Dirección: ${txt('fdir')}`
 ].filter((x,i)=>x||i===1).join('\n');
 const link=()=>`https://wa.me/${TEL}?text=${encodeURIComponent(mensaje())}`;
 const pruebas={
-  nombre:()=>txt('fnombre'),estado:()=>sel('estado').length,dir:()=>txt('fdir'),acepto:()=>$('facepto').checked
+  nombre:()=>txt('fnombre'),dir:()=>txt('fdir'),acepto:()=>$('facepto').checked,aviso:()=>$('faviso').checked
 };
+if(AVISO){const l=document.createElement('a');l.href=AVISO;l.target='_blank';l.rel='noopener';l.textContent=$('aviso').textContent;$('aviso').replaceChildren(l)}
 let intento=false;
 const revisa=()=>{const mal=Object.keys(pruebas).filter(k=>!pruebas[k]());
   for(const k in pruebas)$('e-'+k).hidden=!mal.includes(k);return mal};
@@ -129,7 +133,7 @@ $('reg').addEventListener('change',pinta);
 $('reg').addEventListener('submit',e=>{e.preventDefault();$('send').click()});
 $('send').addEventListener('click',e=>{
   intento=true;const mal=revisa();
-  if(mal.length){e.preventDefault();const c=$('f'+mal[0])||$('f'+mal[0]+'0');c.focus();c.scrollIntoView({block:'center'});return}
+  if(mal.length){e.preventDefault();const c=$('f'+mal[0]);c.focus();c.scrollIntoView({block:'center'});return}
   $('send').href=$('again').href=link();$('msg').textContent=mensaje();
   setTimeout(()=>{$('reg').hidden=true;$('done').hidden=false;$('dt').focus()},400);
 });
@@ -137,6 +141,23 @@ const volver=()=>{$('done').hidden=true;$('reg').hidden=false;$('copy').textCont
 $('edit').addEventListener('click',volver);
 $('new').addEventListener('click',()=>{$('reg').reset();intento=false;for(const k in pruebas)$('e-'+k).hidden=true;$('msg').textContent='';$('again').href='https://wa.me/'+TEL;pinta();volver()});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('msg').textContent);$('copy').textContent='Mensaje copiado'}catch{const r=document.createRange();r.selectNodeContents($('msg'));getSelection().removeAllRanges();getSelection().addRange(r);$('copy').textContent='Mantén presionado el mensaje para copiarlo'}});
+// El queso: cada toque en la página es una mordida; al terminarse sale otro.
+const BOC=[[26,120,27],[32,168,30],[66,98,31],[72,154,34],[106,82,33],[112,140,36],[148,66,36],[152,126,38],[192,92,38],[196,158,48]];
+const NS='http://www.w3.org/2000/svg',cir=(p,x,y,r)=>{const c=document.createElementNS(NS,'circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',r);p.append(c);return c};
+const anima=c=>{const q=$('cuerpo');q.classList.remove('muerde','nace');q.getBoundingClientRect();q.classList.add(c)};
+let n=0,espera=false;
+addEventListener('pointerdown',()=>{
+  if(espera)return;
+  const [x,y,r]=BOC[n++],g=$('mordidas');
+  cir(g,x,y,r);
+  for(const t of [-1.1,-.4,.3,1])cir(g,x+Math.cos(t)*r*.92,y+Math.sin(t)*r*.92,r*.3);
+  $('migas').replaceChildren();
+  for(let i=0;i<5;i++){const m=cir($('migas'),x+r*.6,y,2+i%3);m.style.setProperty('--x',(i*13-26)+'px');m.style.setProperty('--y',(30+i*7%25)+'px')}
+  $('sombra').style.transform=`scaleX(${1-n/BOC.length})`;
+  if(n<BOC.length)return anima('muerde');
+  espera=true;const todo=cir(g,120,110,200);
+  setTimeout(()=>{g.replaceChildren();$('migas').replaceChildren();$('sombra').style.transform='';n=0;espera=false;anima('nace')},900);
+});
 }
 </script>
 </body>
