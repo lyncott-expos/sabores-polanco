@@ -50,13 +50,15 @@ form{display:grid;gap:22px}
 @media(min-width:620px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px 18px}main{padding-top:38px}}
 label.f,legend{font-weight:600;display:block;margin-bottom:7px;padding:0}
 small{font-weight:400;color:var(--mut);font-size:14px}
-input[type=text],input[type=tel]{width:100%;height:52px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;color:var(--ink);background:#fff}
-input[type=text]:focus,input[type=tel]:focus{border-color:var(--red);outline:3px solid #ffd3d6;outline-offset:0}
+input[type=text],textarea{width:100%;height:52px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;color:var(--ink);background:#fff}
+input[type=text]:focus,textarea:focus{border-color:var(--red);outline:3px solid #ffd3d6;outline-offset:0}
+textarea{height:auto;padding:12px 14px;resize:vertical;display:block}
 fieldset{border:0;margin:0;padding:0}
 .chips{display:flex;flex-wrap:wrap;gap:10px}
 .chips label{position:relative;cursor:pointer}
 .chips input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .chips span{display:flex;align-items:center;min-height:46px;padding:8px 17px;border:1.5px solid var(--line);border-radius:23px;font-weight:500}
+@media(max-width:619px){.chips{gap:8px 7px}.chips span{min-height:44px;padding:6px 12px;font-size:15px}}
 .chips input:checked+span{background:var(--red);border-color:var(--red);color:#fff}
 .chips input:focus-visible+span{outline:3px solid #ffc93c;outline-offset:2px}
 .ok{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;align-items:start;background:var(--soft);padding:16px;border-radius:14px;cursor:pointer}
@@ -71,13 +73,10 @@ fieldset{border:0;margin:0;padding:0}
 <form id="reg" novalidate autocomplete="on">
   <div class="two">
     <div><label class="f" for="fnombre">Nombre</label><input type="text" id="fnombre" autocomplete="name" maxlength="80"><p class="err" id="e-nombre" hidden>Escribe tu nombre.</p></div>
-    <div><label class="f" for="ftel">Tu WhatsApp</label><input type="tel" id="ftel" inputmode="numeric" autocomplete="tel-national" maxlength="20" placeholder="10 dígitos"><p class="err" id="e-tel" hidden>Escribe los 10 dígitos de tu número.</p></div>
-    <div><label class="f" for="fnegocio">Negocio <small>(opcional)</small></label><input type="text" id="fnegocio" autocomplete="organization" maxlength="80"></div>
-    <div><label class="f" for="fciudad">Ciudad y estado</label><input type="text" id="fciudad" maxlength="80"><p class="err" id="e-ciudad" hidden>Escribe tu ciudad y estado.</p></div>
+    <div><label class="f" for="fnegocio">Nombre del negocio <small>(opcional)</small></label><input type="text" id="fnegocio" autocomplete="organization" maxlength="80"></div>
   </div>
-  <fieldset id="giro"><legend>¿Qué describe mejor tu compra?</legend><div class="chips"></div><p class="err" id="e-giro" hidden>Elige una opción.</p></fieldset>
-  <fieldset id="prod"><legend>Productos que te interesan <small>(uno o varios)</small></legend><div class="chips"></div><p class="err" id="e-prod" hidden>Elige al menos un producto.</p></fieldset>
-  <fieldset id="nec"><legend>¿Qué necesitas? <small>(uno o varios)</small></legend><div class="chips"></div><p class="err" id="e-nec" hidden>Elige al menos una opción.</p></fieldset>
+  <fieldset id="estado"><legend>Estado</legend><div class="chips"></div><p class="err" id="e-estado" hidden>Elige tu estado.</p></fieldset>
+  <div><label class="f" for="fdir">Dirección completa</label><textarea id="fdir" rows="3" autocomplete="street-address" maxlength="250" placeholder="Calle, número, colonia, ciudad y código postal"></textarea><p class="err" id="e-dir" hidden>Escribe tu dirección completa.</p></div>
   <div><label class="ok" for="facepto"><input type="checkbox" id="facepto"><span>Acepto que Lyncott use estos datos para contactarme.</span></label><p class="err" id="e-acepto" hidden>Necesitamos tu aceptación para contactarte.</p></div>
   <a class="go" id="send" href="https://wa.me/524421819375" target="_blank" rel="noopener">Continuar en WhatsApp</a>
   <p class="hint">Se abrirá el chat con tu mensaje escrito. Solo toca enviar.</p>
@@ -104,28 +103,22 @@ fieldset{border:0;margin:0;padding:0}
 {
 // Para otra expo o número, cambia estas líneas (y el título de la página).
 const EXPO='Sabores Polanco', TEL='524421819375';
-const LISTAS={
-  giro:['radio',['Pizzería','Restaurante o cafetería','Tienda o abarrotes','Distribuidor o mayorista','Para mi casa','Otro']],
-  prod:['checkbox',['Queso cottage','Queso crema','Crema','Quesos para pizza','Otros quesos']],
-  nec:['checkbox',['Cotización','Muestra de producto','Visita o llamada de un asesor','Saber dónde comprar']]
-};
+const LISTAS={estado:['radio',['Aguascalientes','Baja California','Baja California Sur','Campeche','Chiapas','Chihuahua','Ciudad de México','Coahuila','Colima','Durango','Estado de México','Guanajuato','Guerrero','Hidalgo','Jalisco','Michoacán','Morelos','Nayarit','Nuevo León','Oaxaca','Puebla','Querétaro','Quintana Roo','San Luis Potosí','Sinaloa','Sonora','Tabasco','Tamaulipas','Tlaxcala','Veracruz','Yucatán','Zacatecas']]};
 const $=i=>document.getElementById(i);
 for(const [k,[t,ops]] of Object.entries(LISTAS))
   $(k).querySelector('.chips').innerHTML=ops.map((o,i)=>`<label><input type="${t}" name="${k}" id="f${k}${i}" value="${o}"><span>${o}</span></label>`).join('');
 const sel=k=>[...document.querySelectorAll(`#${k} input:checked`)].map(e=>e.value);
 const txt=i=>$(i).value.trim().replace(/\s+/g,' ');
-const tel=()=>{let d=$('ftel').value.replace(/\D/g,'');if(d.length===13&&d.startsWith('521'))d=d.slice(3);if(d.length===12&&d.startsWith('52'))d=d.slice(2);return d};
 const mensaje=()=>[
   `Hola, los conocí en ${EXPO} y quiero que me contacten.`,'',
-  `Nombre: ${txt('fnombre')}`,`WhatsApp: ${tel()}`,
+  `Nombre: ${txt('fnombre')}`,
   txt('fnegocio')&&`Negocio: ${txt('fnegocio')}`,
-  `Giro: ${sel('giro')[0]||''}`,`Ciudad: ${txt('fciudad')}`,
-  `Me interesa: ${sel('prod').join(', ')}`,`Necesito: ${sel('nec').join(', ')}`
+  `Estado: ${sel('estado')[0]||''}`,
+  `Dirección: ${txt('fdir')}`
 ].filter((x,i)=>x||i===1).join('\n');
 const link=()=>`https://wa.me/${TEL}?text=${encodeURIComponent(mensaje())}`;
 const pruebas={
-  nombre:()=>txt('fnombre'),tel:()=>tel().length===10,ciudad:()=>txt('fciudad'),
-  giro:()=>sel('giro').length,prod:()=>sel('prod').length,nec:()=>sel('nec').length,acepto:()=>$('facepto').checked
+  nombre:()=>txt('fnombre'),estado:()=>sel('estado').length,dir:()=>txt('fdir'),acepto:()=>$('facepto').checked
 };
 let intento=false;
 const revisa=()=>{const mal=Object.keys(pruebas).filter(k=>!pruebas[k]());
